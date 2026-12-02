@@ -45,21 +45,32 @@ pipeline {
         stage('Security Test') {
             steps {
                 echo '1. Ejecutando OWASP Dependency-Check (SCA)...'
-                dependencyCheck additionalArguments: '--scan . --format ALL --out ./dependency-check-report', odcInstallation: 'DependencyCheck'
+                sh '''
+                mkdir -p dependency-check-report
+                chmod 777 dependency-check-report
+                docker run --rm \
+                  -v $(pwd):/src \
+                  -v $(pwd)/dependency-check-report:/report \
+                  owasp/dependency-check:latest \
+                  --scan /src --format ALL --out /report --project "flask-vulnerable" || true
+                '''
                 dependencyCheckPublisher pattern: 'dependency-check-report/dependency-check-report.xml'
 
                 echo '2. Ejecutando OWASP ZAP Baseline Scan (DAST)...'
                 sh '''
                 mkdir -p zap-report
                 chmod 777 zap-report
-                docker run --rm --network host -v $(pwd)/zap-report:/zap/wrk:rw ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:5000/hello?name=TEST -r zap_report.html || true
+                docker run --rm --network host \
+                  -v $(pwd)/zap-report:/zap/wrk:rw \
+                  ghcr.io/zaproxy/zaproxy:stable \
+                  zap-baseline.py -t http://localhost:5000/hello?name=TEST -r zap_report.html || true
                 '''
             }
         }
     }
 
     post {
-        success {
+        always {
             archiveArtifacts artifacts: 'zap-report/zap_report.html, dependency-check-report/*', allowEmptyArchive: true
         }
     }

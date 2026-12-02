@@ -52,7 +52,7 @@ pipeline {
                   -v $(pwd):/src \
                   -v $(pwd)/dependency-check-report:/report \
                   owasp/dependency-check:latest \
-                  --scan /src --format ALL --out /report --project "flask-vulnerable" || true
+                  --scan /src --format ALL --out /report --project "flask-vulnerable" --nvdApiKey DF452DB6-3720-4644-85F4-F693458DF81B || true
                 '''
                 dependencyCheckPublisher pattern: 'dependency-check-report/dependency-check-report.xml'
 

@@ -19,7 +19,7 @@ pipeline {
         stage('Analyze') {
             steps {
                 echo 'Ejecutando analisis estatico SAST con SonarQube...'
-                withSonarQubeEnv('SonarQube') {
+                withSonarQubeEnv() {
                     sh '''
                     docker run --rm --network host \
                       -v $(pwd):/usr/src \

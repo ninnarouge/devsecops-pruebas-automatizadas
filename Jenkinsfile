@@ -1,10 +1,6 @@
 pipeline {
     agent any
 
-    environment {
-        SCANNER_HOME = tool 'SonarScanner'
-    }
-
     stages {
         stage('Build') {
             steps {
@@ -23,8 +19,11 @@ pipeline {
         stage('Analyze') {
             steps {
                 echo 'Ejecutando analisis estatico SAST con SonarQube...'
-                withSonarQubeEnv('SonarQube') {
-                    sh "${SCANNER_HOME}/bin/sonar-scanner -Dsonar.projectKey=flask-vulnerable -Dsonar.sources=. -Dsonar.host.url=http://localhost:9000"
+                script {
+                    def scannerHome = tool 'SonarScanner'
+                    withSonarQubeEnv('SonarQube') {
+                        sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=flask-vulnerable -Dsonar.sources=. -Dsonar.host.url=http://localhost:9000"
+                    }
                 }
             }
         }
@@ -55,7 +54,7 @@ pipeline {
     }
 
     post {
-        always {
+        success {
             archiveArtifacts artifacts: 'zap-report/zap_report.html, dependency-check-report/*', allowEmptyArchive: true
         }
     }

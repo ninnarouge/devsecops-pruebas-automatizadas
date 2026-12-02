@@ -19,11 +19,16 @@ pipeline {
         stage('Analyze') {
             steps {
                 echo 'Ejecutando analisis estatico SAST con SonarQube...'
-                script {
-                    def scannerHome = tool 'SonarScanner'
-                    withSonarQubeEnv('SonarQube') {
-                        sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=flask-vulnerable -Dsonar.sources=. -Dsonar.host.url=http://localhost:9000"
-                    }
+                withSonarQubeEnv('SonarQube') {
+                    sh '''
+                    docker run --rm --network host \
+                      -v $(pwd):/usr/src \
+                      sonarsource/sonar-scanner-cli \
+                      -Dsonar.projectKey=flask-vulnerable \
+                      -Dsonar.sources=. \
+                      -Dsonar.host.url=http://localhost:9000 \
+                      -Dsonar.token=$SONAR_AUTH_TOKEN
+                    '''
                 }
             }
         }

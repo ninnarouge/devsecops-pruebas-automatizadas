@@ -27,7 +27,7 @@ pipeline {
                       -Dsonar.projectKey=flask-vulnerable \
                       -Dsonar.sources=. \
                       -Dsonar.host.url=http://localhost:9000 \
-                      -Dsonar.token=$SONAR_AUTH_TOKEN
+                      -Dsonar.login=$SONAR_AUTH_TOKEN
                     '''
                 }
             }
